@@ -14,6 +14,10 @@ class Forbidden(EventError):
     """Raised when a non-admin attempts an admin action."""
 
 
+class MissingEvent(EventError):
+    """No live event has this id."""
+
+
 def _require_admin(actor: dict) -> None:
     if not actor.get("admin"):
         raise Forbidden("Admin access is required")
@@ -75,7 +79,7 @@ class EventService:
         sets = ",".join(f"{field}=?" for field in clean)
         if not self._write(f"UPDATE events SET {sets} WHERE id=? AND deleted=0",
                            (*clean.values(), event_id)).rowcount:
-            raise EventError("Event not found")
+            raise MissingEvent("Event not found")
 
     def add_seats(self, actor: dict, event_id: int, seats: int) -> None:
         _require_admin(actor)
@@ -83,7 +87,7 @@ class EventService:
             raise EventError("Seats must be a whole number of at least 1")
         if not self._write("UPDATE events SET seats = seats + ? WHERE id=? AND deleted=0",
                            (seats, event_id)).rowcount:
-            raise EventError("Event not found")
+            raise MissingEvent("Event not found")
 
     def delete(self, actor: dict, event_id: int, now: datetime) -> None:
         """Soft delete, keeping history. Upcoming bookings are refunded in full."""
@@ -91,7 +95,7 @@ class EventService:
         with self.db:
             if not self.db.execute("UPDATE events SET deleted=1 WHERE id=? AND deleted=0",
                                    (event_id,)).rowcount:
-                raise EventError("Event not found")
+                raise MissingEvent("Event not found")
             self.db.execute(
                 "UPDATE bookings SET status='cancelled', refund=total"
                 " WHERE event_id=? AND status='confirmed'"
