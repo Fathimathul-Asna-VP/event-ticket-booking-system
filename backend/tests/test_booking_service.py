@@ -21,7 +21,7 @@ class BookingServiceTest(unittest.TestCase):
         with self.db:
             for i in (1, 2):
                 self.db.execute("INSERT INTO users VALUES (?,?,x'00',x'00',0)", (i, f"{i}@x.com"))
-            self.db.execute("INSERT INTO events VALUES (1,'E1','Show','Hall','concert',?,50000,3)",
+            self.db.execute("INSERT INTO events VALUES (1,'E1','Show','Hall','concert',?,50000,3,0)",
                             ((NOW + timedelta(days=2)).isoformat(),))
         self.service = BookingService(self.db)
 

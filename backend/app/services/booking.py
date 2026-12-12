@@ -11,13 +11,13 @@ class BookingService:
         self.db = db
 
     def book(self, user_id: int, event_id: int, tickets: int, now: datetime) -> int:
-        event = self.db.execute("SELECT * FROM events WHERE id=?", (event_id,)).fetchone()
+        event = self.db.execute("SELECT * FROM events WHERE id=? AND deleted=0", (event_id,)).fetchone()
         if not event:
             raise BookingRejected("Event not found")
         check_booking(tickets, event["seats"], datetime.fromisoformat(event["starts_at"]), now)
         with self.db:
             # The WHERE clause re-checks seats atomically, so rival buyers cannot oversell.
-            taken = self.db.execute("UPDATE events SET seats = seats - ? WHERE id=? AND seats >= ?",
+            taken = self.db.execute("UPDATE events SET seats = seats - ? WHERE id=? AND seats >= ? AND deleted=0",
                                     (tickets, event_id, tickets)).rowcount
             if not taken:
                 raise BookingRejected("Not enough seats are available")
