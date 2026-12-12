@@ -1,10 +1,13 @@
+import unittest
 from datetime import timedelta
 
 from app.domain.booking_rules import BookingRejected
 from tests.test_booking_service import NOW, BookingServiceTest as Base
 
 
-class MyBookingsTest(Base):
+class MyBookingsTest(unittest.TestCase):
+    setUp, seats = Base.setUp, Base.seats
+
     def test_lists_own_bookings_and_whether_they_can_be_cancelled(self):
         self.service.book(1, 1, 2, NOW)
         mine = self.service.list_for(1, NOW)
