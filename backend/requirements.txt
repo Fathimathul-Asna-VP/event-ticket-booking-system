@@ -1,1 +1,4 @@
 PyJWT>=2.7
+fastapi
+uvicorn
+httpx
