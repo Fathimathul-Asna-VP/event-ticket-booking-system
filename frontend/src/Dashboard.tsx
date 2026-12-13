@@ -55,7 +55,14 @@ export default function Dashboard({ token, onExpired }: { token: string; onExpir
       {!events && !error && <p className="mt-8">Loading events…</p>}
       {events?.length === 0 && <p className="mt-8">No events match. Clear the filters to see everything.</p>}
       <div className="mt-8 grid gap-5 md:grid-cols-2">
-        {events?.map((event) => <TicketCard key={event.id} event={event} />)}
+        {events?.map((event) => (
+  <TicketCard
+    key={event.id}
+    event={event}
+    token={token}
+    onExpired={onExpired}
+  />
+))}
       </div>
     </main>
   )
