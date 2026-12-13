@@ -1,0 +1,21 @@
+@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Instrument+Sans:wght@400;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #e10600;
+  --font-display: "Big Shoulders Display", Impact, sans-serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+}
+
+body { background: #000; color: #fff; color-scheme: dark; }
+:focus-visible { outline: 3px solid var(--color-brand); outline-offset: 2px; }
+
+@utility field {
+  display: block; width: 100%; margin-top: 4px; padding: 8px 10px;
+  background: #000; color: #fff; border: 1px solid #666;
+}
+@utility button {
+  background: var(--color-brand); color: #fff; padding: 10px 16px; font-weight: 600;
+}
+/* Dashed tear line between the stub and the ticket body. */
+@utility perforation { border-left: 4px dashed #000; }
