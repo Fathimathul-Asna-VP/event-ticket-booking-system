@@ -13,6 +13,7 @@ export default function Dashboard({ token, onExpired }: { token: string; onExpir
   const [filters, setFilters] = useState<Filters>({})
   const [events, setEvents] = useState<EventItem[] | null>(null)
   const [error, setError] = useState('')
+  const [reload, setReload] = useState(0)
   const query = searchQuery(filters)
 
   useEffect(() => {
@@ -29,7 +30,7 @@ export default function Dashboard({ token, onExpired }: { token: string; onExpir
       }
     }, 300)
     return () => { stale = true; clearTimeout(timer) }
-  }, [query, token, onExpired])
+  }, [query, token, onExpired, reload])
 
   const set = (key: string, value: string) => setFilters((f) => ({ ...f, [key]: value }))
 
@@ -61,6 +62,7 @@ export default function Dashboard({ token, onExpired }: { token: string; onExpir
     event={event}
     token={token}
     onExpired={onExpired}
+    onBooked={() => setReload((n) => n + 1)}
   />
 ))}
       </div>

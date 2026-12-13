@@ -12,10 +12,12 @@ export default function TicketCard({
   event,
   token,
   onExpired,
+  onBooked,
 }: {
   event: EventItem
   token: string
   onExpired: () => void
+  onBooked: () => void
 }) {
   const date = new Date(event.starts_at)
   const status = eventStatus(event)
@@ -36,6 +38,8 @@ export default function TicketCard({
       )
 
       setMessage(`Booking successful! Booking ID: ${result.booking_id}`)
+      setTickets(1)
+      onBooked()
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         onExpired()
@@ -90,12 +94,12 @@ export default function TicketCard({
           </span>
         </div>
 
-        {!unavailable && (
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <label>
               Tickets:
               <input
                 type="number"
+                disabled={unavailable}
                 min={1}
                 max={event.seats}
                 value={tickets}
@@ -111,13 +115,14 @@ export default function TicketCard({
 
             <button
               onClick={bookTickets}
-              disabled={loading}
+              disabled={loading || unavailable}
               className="bg-brand px-5 py-2 font-semibold text-white disabled:opacity-50"
             >
-              {loading ? 'Booking...' : 'Book Tickets'}
+              {status === 'started' ? 'Already started'
+                : status === 'sold-out' ? 'Sold out'
+                : loading ? 'Booking...' : 'Book Tickets'}
             </button>
           </div>
-        )}
 
         {message && (
           <p role="status" className="mt-3 font-semibold">

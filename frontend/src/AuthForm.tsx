@@ -27,7 +27,7 @@ export default function AuthForm({ onToken }: { onToken: (token: string) => void
       <form onSubmit={submit} className="mt-10 grid gap-4">
         <label>Email<input name="email" type="email" required className="field" /></label>
         <label>Password<input name="password" type="password" minLength={8} required className="field" /></label>
-        {registering && <label>Admin code (organisers only)<input name="admin_code" className="field" /></label>}
+        {registering && <label>Admin code (optional, leave blank if you're booking tickets)<input name="admin_code" className="field" /></label>}
         {error && <p role="alert" className="text-brand">{error}</p>}
         <button disabled={busy} className="button">{registering ? 'Create account' : 'Log in'}</button>
       </form>
