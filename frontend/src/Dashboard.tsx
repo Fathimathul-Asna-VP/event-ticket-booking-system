@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, ApiError } from './api'
 import { searchQuery, type EventItem, type Filters } from './events'
+import { CreateEvent, EventControls } from './Admin'
 import TicketCard from './TicketCard'
 
 const FIELDS = [
@@ -9,12 +10,23 @@ const FIELDS = [
   ['min_price', 'Min price (₹)', 'number'], ['max_price', 'Max price (₹)', 'number'],
 ]
 
+/** Only decides what to show; the server enforces admin access. */
+function isAdmin(token: string) {
+  try {
+    return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).admin === true
+  } catch {
+    return false
+  }
+}
+
 export default function Dashboard({ token, onExpired }: { token: string; onExpired: () => void }) {
   const [filters, setFilters] = useState<Filters>({})
   const [events, setEvents] = useState<EventItem[] | null>(null)
   const [error, setError] = useState('')
   const [reload, setReload] = useState(0)
   const query = searchQuery(filters)
+  const admin = isAdmin(token)
+  const adminProps = { token, onExpired, onChanged: () => setReload((n) => n + 1) }
 
   useEffect(() => {
     let stale = false
@@ -37,6 +49,7 @@ export default function Dashboard({ token, onExpired }: { token: string; onExpir
   return (
     <main className="mx-auto max-w-5xl px-5 py-8">
       <h1 className="font-display text-6xl">Upcoming events</h1>
+      {admin && <CreateEvent {...adminProps} />}
       <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         {FIELDS.map(([key, label, type]) => (
           <label key={key}>{label}
@@ -57,13 +70,15 @@ export default function Dashboard({ token, onExpired }: { token: string; onExpir
       {events?.length === 0 && <p className="mt-8">No events match. Clear the filters to see everything.</p>}
       <div className="mt-8 grid gap-5 md:grid-cols-2">
         {events?.map((event) => (
+  <div key={event.id}>
   <TicketCard
-    key={event.id}
     event={event}
     token={token}
     onExpired={onExpired}
     onBooked={() => setReload((n) => n + 1)}
   />
+  {admin && <EventControls event={event} {...adminProps} />}
+  </div>
 ))}
       </div>
     </main>
